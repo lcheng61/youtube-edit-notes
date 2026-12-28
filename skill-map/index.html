@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Skill Map</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card-bg: #fff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #718096;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117;
+      --card-bg: #1a1d2e;
+      --border: #2d3147;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .search-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  #search { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--card-bg); color: var(--text); font-size: 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .cat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+              padding: 16px; cursor: pointer; transition: box-shadow 0.15s; }
+  .cat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cat-title { font-weight: 600; font-size: 1rem; }
+  .cat-count { background: var(--accent); color: #fff; border-radius: 20px;
+               padding: 2px 10px; font-size: 0.8rem; font-weight: 600; }
+  .cat-bar { height: 4px; border-radius: 2px; background: var(--accent); opacity: 0.25; margin-bottom: 10px; }
+  .cat-preview { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  /* Detail view */
+  #detail { display: none; }
+  #detail.active { display: block; }
+  .back-btn { background: none; border: 1px solid var(--border); border-radius: 6px;
+              padding: 6px 14px; cursor: pointer; color: var(--text); margin-bottom: 16px; font-size: 0.9rem; }
+  #detail-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+  #detail-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  #detail-search { width: 100%; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px;
+                   background: var(--card-bg); color: var(--text); font-size: 0.95rem; margin-bottom: 14px; }
+  #video-list { list-style: none; }
+  #video-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  #video-list li:last-child { border-bottom: none; }
+  #video-list a { color: var(--accent); text-decoration: none; }
+  #video-list a:hover { text-decoration: underline; }
+  .channel-tag { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  #overview { display: block; }
+</style>
+</head>
+<body>
+
+<div id="overview">
+  <h1>YouTube Skill Map</h1>
+  <p class="subtitle">2,590 skill-related videos across 15 categories · classified from watch history</p>
+  <div class="search-row">
+    <input id="search" type="search" placeholder="Filter categories…" oninput="filterCats(this.value)">
+  </div>
+  <div class="grid" id="cat-grid"></div>
+</div>
+
+<div id="detail">
+  <button class="back-btn" onclick="showOverview()">← Back</button>
+  <div id="detail-title"></div>
+  <div id="detail-count"></div>
+  <input id="detail-search" type="search" placeholder="Search videos in this category…" oninput="filterVideos(this.value)">
+  <ul id="video-list"></ul>
+</div>
+
+<script>
+const DATA = {
+  "Cooking & Food": { count: 931, file: "cooking_and_food.md",
+    emoji: "🍳", color: "#f59e0b",
+    preview: "食譜 · recipes · meal prep · 老飯骨 · Chinese cuisine · 隋坡做菜" },
+  "Photography & Cinematography": { count: 442, file: "photography_and_cinematography.md",
+    emoji: "📸", color: "#2563eb",
+    preview: "攝影技巧 · DJI Pocket · composition · lightroom · cinematic · gimbal" },
+  "Tech & Programming & AI": { count: 249, file: "tech_and_programming_and_ai.md",
+    emoji: "💻", color: "#7c3aed",
+    preview: "Python · web dev · LLM · ChatGPT · React · coding tutorials" },
+  "Music & Instrument": { count: 196, file: "music_and_instrument.md",
+    emoji: "🎵", color: "#ec4899",
+    preview: "piano lessons · violin · guitar · music theory · beat making" },
+  "Sports Skills": { count: 148, file: "sports_skills.md",
+    emoji: "⚽", color: "#10b981",
+    preview: "soccer skills · dribbling · free kick · basketball drills" },
+  "Fashion & Style": { count: 119, file: "fashion_and_style.md",
+    emoji: "👗", color: "#f97316",
+    preview: "outfit ideas · 穿搭 · capsule wardrobe · menswear · streetwear" },
+  "Travel & Vlogging": { count: 117, file: "travel_and_vlogging.md",
+    emoji: "✈️", color: "#06b6d4",
+    preview: "travel guides · vlog tips · city guides · itineraries · solo travel" },
+  "Business & Career": { count: 83, file: "business_and_career.md",
+    emoji: "💼", color: "#6366f1",
+    preview: "career tips · resume · investing · side hustle · 創業" },
+  "Fitness & Health": { count: 76, file: "fitness_and_health.md",
+    emoji: "💪", color: "#84cc16",
+    preview: "workout routines · yoga · running · nutrition · calisthenics" },
+  "Home & Interior Design": { count: 66, file: "home_and_interior_design.md",
+    emoji: "🏠", color: "#a855f7",
+    preview: "interior design · 裝修 · room makeover · furniture DIY · organize" },
+  "Video Editing": { count: 64, file: "video_editing.md",
+    emoji: "✂️", color: "#ef4444",
+    preview: "DaVinci Resolve · CapCut · color grading · LUTs · 剪輯教學" },
+  "Makeup & Beauty": { count: 32, file: "makeup_and_beauty.md",
+    emoji: "💄", color: "#f43f5e",
+    preview: "makeup tutorials · skincare · hair styling · 化妝教學" },
+  "Dance": { count: 28, file: "dance.md",
+    emoji: "💃", color: "#8b5cf6",
+    preview: "dance tutorials · choreography · K-pop dance · hip hop · 舞蹈教學" },
+  "Language Learning": { count: 25, file: "language_learning.md",
+    emoji: "🗣️", color: "#0ea5e9",
+    preview: "learn Chinese · Mandarin lessons · English · Japanese · 學英文" },
+  "Presentation & Productivity": { count: 14, file: "presentation_and_design_and_productivity.md",
+    emoji: "📊", color: "#64748b",
+    preview: "Notion · Figma · presentation tips · productivity · note-taking" },
+};
+
+const MAX_COUNT = Math.max(...Object.values(DATA).map(d => d.count));
+
+let currentCat = null;
+let allVideos = [];
+
+function renderCats(cats) {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = cats.map(([name, d]) => `
+    <div class="cat-card" onclick="showCat('${name}')">
+      <div class="cat-header">
+        <span class="cat-title">${d.emoji} ${name}</span>
+        <span class="cat-count" style="background:${d.color}">${d.count.toLocaleString()}</span>
+      </div>
+      <div class="cat-bar" style="width:${Math.round(d.count/MAX_COUNT*100)}%;background:${d.color};opacity:0.5"></div>
+      <div class="cat-preview">${d.preview}</div>
+    </div>`).join('');
+}
+
+function filterCats(q) {
+  q = q.toLowerCase();
+  const filtered = Object.entries(DATA).filter(([name, d]) =>
+    name.toLowerCase().includes(q) || d.preview.toLowerCase().includes(q));
+  renderCats(filtered);
+}
+
+async function showCat(name) {
+  currentCat = name;
+  document.getElementById('overview').style.display = 'none';
+  const detail = document.getElementById('detail');
+  detail.classList.add('active');
+  document.getElementById('detail-title').textContent = DATA[name].emoji + ' ' + name;
+  document.getElementById('detail-count').textContent = `${DATA[name].count.toLocaleString()} videos`;
+  document.getElementById('detail-search').value = '';
+
+  // Parse the markdown file
+  const resp = await fetch(DATA[name].file);
+  const text = await resp.text();
+  allVideos = [];
+  const lines = text.split('\n');
+  for (const line of lines) {
+    const m = line.match(/^- \[(.+?)\]\((https?:\/\/[^\)]+)\)(?: · (.+))?$/);
+    if (m) allVideos.push({ title: m[1], url: m[2], channel: m[3] || '' });
+  }
+  renderVideos(allVideos);
+}
+
+function renderVideos(videos) {
+  const ul = document.getElementById('video-list');
+  ul.innerHTML = videos.map(v =>
+    `<li><a href="${v.url}" target="_blank" rel="noopener">${escHtml(v.title)}</a>` +
+    (v.channel ? `<div class="channel-tag">${escHtml(v.channel)}</div>` : '') +
+    '</li>'
+  ).join('');
+}
+
+function filterVideos(q) {
+  q = q.toLowerCase();
+  renderVideos(allVideos.filter(v =>
+    v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q)));
+}
+
+function showOverview() {
+  document.getElementById('detail').classList.remove('active');
+  document.getElementById('overview').style.display = 'block';
+  currentCat = null;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Initial render
+renderCats(Object.entries(DATA));
+</script>
+</body>
+</html>
