@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Editing Quick Reference</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --text: #0f172a;
+      --text2: #374151;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border2: #f1f5f9;
+      --header: #0f172a;
+      --shoot: #2563eb;
+      --edit: #7c3aed;
+      --grade: #d97706;
+      --compose: #059669;
+      --tag-bg: #f1f5f9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface2: #0f172a;
+        --text: #f1f5f9;
+        --text2: #cbd5e1;
+        --muted: #94a3b8;
+        --border: #334155;
+        --border2: #1e293b;
+        --header: #020617;
+        --tag-bg: #0f172a;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--header);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .header-title { flex: 0 0 auto; }
+    .header-title h1 { font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+    .header-title p  { font-size: 0.7rem; color: #64748b; margin-top: 1px; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .tab {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      background: transparent;
+      color: rgba(255,255,255,0.55);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.9); }
+    .tab.active[data-tab="all"]     { background: #fff; border-color: #fff; color: #0f172a; }
+    .tab.active[data-tab="shoot"]   { background: var(--shoot); border-color: var(--shoot); color: #fff; }
+    .tab.active[data-tab="edit"]    { background: var(--edit);  border-color: var(--edit);  color: #fff; }
+    .tab.active[data-tab="grade"]   { background: var(--grade); border-color: var(--grade); color: #fff; }
+    .tab.active[data-tab="compose"] { background: var(--compose); border-color: var(--compose); color: #fff; }
+
+    /* ── Main ── */
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    .section { margin-bottom: 36px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .section-header h2 { font-size: 0.95rem; font-weight: 700; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 15px;
+      border-top: 3px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card[data-cat="shoot"]   { border-top-color: var(--shoot); }
+    .card[data-cat="edit"]    { border-top-color: var(--edit); }
+    .card[data-cat="grade"]   { border-top-color: var(--grade); }
+    .card[data-cat="compose"] { border-top-color: var(--compose); }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .card-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    /* rule callout */
+    .rule {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #92400e;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      .rule { background: #422006; border-color: #78350f; color: #fde68a; }
+    }
+
+    /* tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0 8px 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 5px 8px 5px 0;
+      color: var(--text2);
+      border-bottom: 1px solid var(--border2);
+      vertical-align: top;
+    }
+    td:first-child { font-weight: 600; white-space: nowrap; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    /* bullet lists */
+    ul.tips { list-style: none; }
+    ul.tips li {
+      font-size: 0.77rem;
+      color: var(--text2);
+      padding: 3px 0;
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+    ul.tips li::before {
+      content: "→";
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 0.72rem;
+    }
+    ul.tips li strong { color: var(--text); }
+
+    /* numbered steps */
+    ol.steps { list-style: none; counter-reset: s; }
+    ol.steps li {
+      counter-increment: s;
+      font-size: 0.77rem;
+      color: var(--text2);
+      padding: 3px 0;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+    ol.steps li::before {
+      content: counter(s);
+      background: var(--border);
+      border-radius: 50%;
+      min-width: 17px;
+      height: 17px;
+      font-size: 0.63rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 1px;
+    }
+    ol.steps li strong { color: var(--text); }
+
+    .spacer { margin-top: 10px; }
+
+    /* hidden */
+    .section.hidden { display: none; }
+
+    /* footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--muted); }
+
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 10px 14px; }
+      main { padding: 16px 12px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>🎬 Video Editing Quick Reference</h1>
+      <p>Condensed from your YouTube editing playlist</p>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="all">All</button>
+      <button class="tab" data-tab="shoot">🎥 Shooting</button>
+      <button class="tab" data-tab="edit">✂️ Editing</button>
+      <button class="tab" data-tab="grade">🎨 Color</button>
+      <button class="tab" data-tab="compose">📸 Composition</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════════════ SHOOTING ══════════════════ -->
+  <section class="section" data-section="shoot">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--shoot)"></div>
+      <h2>🎥 Shooting</h2>
+    </div>
+    <div class="grid">
+
+      <!-- Settings cheatsheet -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">DJI Pocket 3 Settings Cheatsheet</div>
+        <div class="card-meta">Ultimate DJI Pocket 3 Settings (2025)</div>
+        <table>
+          <tr><th>Setting</th><th>Value</th></tr>
+          <tr><td>Compression</td><td>HEVC (required for D-Log M 10-bit)</td></tr>
+          <tr><td>Color profile</td><td>D-Log M 10-bit</td></tr>
+          <tr><td>Sharpness</td><td>–2</td></tr>
+          <tr><td>Noise reduction</td><td>–2</td></tr>
+          <tr><td>Resolution</td><td>4K always</td></tr>
+          <tr><td>EV compensation</td><td>–0.7</td></tr>
+          <tr><td>ISO max</td><td>1600</td></tr>
+          <tr><td>Rotational speed</td><td>Slow</td></tr>
+          <tr><td>Breathing comp.</td><td>ON</td></tr>
+          <tr><td>Glamour effects</td><td>OFF</td></tr>
+          <tr><td>Grid / ref lines</td><td>ON</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>Sharpness –2 + noise reduction –2</strong> is the single biggest "looks like a mirrorless" change — do this even in Normal mode</li>
+          <li>Always shoot 4K: gives 4× crop headroom in post; YouTube also favors 4K</li>
+          <li>Rotational speed Slow → panning looks cinematic, not phone-like</li>
+        </ul>
+      </div>
+
+      <!-- 180 shutter rule — consolidated from 3 videos -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">180° Shutter Rule</div>
+        <div class="card-meta">Mentioned consistently across all 3 Pocket shooting videos</div>
+        <div class="rule">Shutter speed = 2 × Frame rate</div>
+        <table>
+          <tr><th>FPS</th><th>Set shutter to</th></tr>
+          <tr><td>24fps</td><td>1/48</td></tr>
+          <tr><td>25fps (PAL)</td><td>1/50</td></tr>
+          <tr><td>30fps</td><td>1/60</td></tr>
+          <tr><td>50fps (PAL)</td><td>1/100</td></tr>
+          <tr><td>60fps</td><td>1/120</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Use ND filter outdoors to control exposure while following this rule</li>
+          <li>Auto shutter can hit 1/2000 in bright light → footage looks jittery, security-cam-like</li>
+          <li>Correct shutter produces natural motion blur that makes footage feel like film</li>
+        </ul>
+      </div>
+
+      <!-- Frame rate guide — consolidated from Slow Mo + Ultimate Settings -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">Frame Rate Guide</div>
+        <div class="card-meta">Slow Motion Guide + Ultimate Settings (consolidated)</div>
+        <table>
+          <tr><th>FPS</th><th>Use for</th></tr>
+          <tr><td>24 / 25fps</td><td>Cinematic, storytelling, dialogue</td></tr>
+          <tr><td>30fps</td><td>YouTube standard real-time</td></tr>
+          <tr><td>60fps</td><td>B-roll → slow to 50% in editor</td></tr>
+          <tr><td>120fps</td><td>Rain, water, smoke, splashes</td></tr>
+          <tr><td>240fps</td><td>Extreme action (1080p only)</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>PAL region (UK/EU):</strong> use 25 or 50fps only — 24/30/60fps causes flickering with fluorescent lights</li>
+          <li>Pocket 3 max: 4K @ 120fps, 1080p @ 240fps</li>
+          <li>60fps → 50% slowdown = smooth slow-mo without entering slow-mo mode</li>
+        </ul>
+      </div>
+
+      <!-- Gimbal modes — consolidated from 3 videos -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">Gimbal Modes</div>
+        <div class="card-meta">Pocket 4 7 Fixes + Ultimate Settings + Beginner vs Pro (consolidated)</div>
+        <table>
+          <tr><th>Mode</th><th>When to use</th></tr>
+          <tr><td>Follow</td><td>General, vlogging (use 90% of time)</td></tr>
+          <tr><td>Tilt Lock</td><td>Walking, push/pull, panning — locks horizon</td></tr>
+          <tr><td>FPV</td><td>Intentional dynamic action shots only</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>Tilt Lock while walking</strong> = #1 fix for bobbing footage — locks vertical axis completely</li>
+          <li><strong>Quick lock hack:</strong> in Follow mode, press & hold the joystick button to temporarily lock horizon for one shot — release to return to Follow</li>
+          <li>FPV left on by accident makes all footage look chaotic — only use deliberately</li>
+        </ul>
+      </div>
+
+      <!-- D-Log vs Normal — consolidated from 3 videos -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">D-Log vs Normal Mode</div>
+        <div class="card-meta">Pocket 4 7 Fixes + 6-Step Cinematic + Ultimate Settings (consolidated)</div>
+        <ul class="tips">
+          <li><strong>D-Log M:</strong> use only if you are color grading in Premiere / Resolve / FCPX</li>
+          <li><strong>Normal mode:</strong> looks great without grading — better for direct social upload</li>
+          <li>D-Log + no grading = flat, desaturated, worse than Normal mode</li>
+          <li>D-Log + digital zoom → much worse shadow noise</li>
+          <li>D-Log requires HEVC compression to unlock 10-bit</li>
+          <li>Even in Normal mode: sharpness –2 + noise reduction –2 makes a huge difference</li>
+        </ul>
+      </div>
+
+      <!-- Slow motion tips — consolidated from 2 videos -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">Slow Motion Tips</div>
+        <div class="card-meta">Slow Motion Guide + Ultimate Settings (consolidated)</div>
+        <ul class="tips">
+          <li><strong>Don't overuse</strong> — every clip in slow-mo cancels out the effect; use to emphasize key moments only</li>
+          <li>Slow motion mode has <strong>no audio</strong> — record ambient sound separately for post</li>
+          <li>Real-time footage immerses the viewer; slow-mo creates dreamy distance — use both</li>
+          <li>Built-in slow-mo mode auto-outputs slowed footage (up to 240fps, auto-slows)</li>
+          <li>Use 120fps+ for: rain, water, smoke, splashes, ice spray — things fast enough to need it</li>
+        </ul>
+      </div>
+
+      <!-- Focus modes -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">Focus Modes</div>
+        <div class="card-meta">Ultimate DJI Pocket 3 Settings</div>
+        <table>
+          <tr><th>Mode</th><th>Use for</th></tr>
+          <tr><td>Continuous</td><td>General vlogging, walking around</td></tr>
+          <tr><td>Single</td><td>Reveal shots — tap to lock, camera can then move without hunting</td></tr>
+          <tr><td>Product showcase</td><td>Focuses on hand-held object instead of face; returns to face when lowered</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Single focus for reveal shots: tap background → hide behind foreground → pull out without focus hunting</li>
+          <li>Turn Product showcase OFF after use — hand in front of face will grab focus</li>
+        </ul>
+      </div>
+
+      <!-- Active track — consolidated from 2 videos -->
+      <div class="card" data-cat="shoot">
+        <div class="card-title">Active Track / Face Tracking</div>
+        <div class="card-meta">Pocket 4 7 Fixes + Ultimate Settings (consolidated)</div>
+        <ul class="tips">
+          <li><strong>Turn OFF</strong> for natural, cinematic vlogging — constant reframing looks jarring</li>
+          <li><strong>Turn ON</strong> when: you're solo outdoors and need to point at things outside the frame</li>
+          <li>Pocket 4 ActiveTrack 7: works in 2× and 4× zoom (Pocket 3 can't)</li>
+          <li>Loses tracking in low light — depends on contrast/detail in image</li>
+          <li>Face tracking off: subject moves naturally in frame, looks more cinematic and human</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ EDITING ══════════════════ -->
+  <section class="section" data-section="edit">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--edit)"></div>
+      <h2>✂️ Editing</h2>
+    </div>
+    <div class="grid">
+
+      <!-- CapCut workflow -->
+      <div class="card" data-cat="edit">
+        <div class="card-title">CapCut Workflow (Mobile / iPad)</div>
+        <div class="card-meta">Edit Pocket 3 Videos FREE with CapCut</div>
+        <ol class="steps">
+          <li>Import via <strong>DJI Mimo app</strong> → save to phone gallery</li>
+          <li>Open CapCut → New Project → add all clips</li>
+          <li><strong>Add music first</strong> (Sound → Vlog category)</li>
+          <li><strong>Mute ALL video clips</strong> above the music track</li>
+          <li>Trim clips so cuts land on <strong>music beat hits</strong></li>
+          <li>Add transitions: tap circle between clips → <strong>"Mixing"</strong> (= cross-dissolve)</li>
+          <li>Keep total video to <strong>~1 minute</strong> for social</li>
+        </ol>
+        <ul class="tips spacer">
+          <li>Add music before cutting — it sets the pacing</li>
+          <li>Trim dead space: if a clip "doesn't start until a bit later," trim the beginning</li>
+        </ul>
+      </div>
+
+      <!-- Blender — shortcuts + text animation merged -->
+      <div class="card" data-cat="edit">
+        <div class="card-title">Blender Video Editor</div>
+        <div class="card-meta">Blender Video Editor Made Simple (free)</div>
+        <table>
+          <tr><th>Key</th><th>Action</th></tr>
+          <tr><td>K</td><td>Cut at playhead</td></tr>
+          <tr><td>X</td><td>Delete selected</td></tr>
+          <tr><td>Backspace</td><td>Close gap</td></tr>
+          <tr><td>G</td><td>Grab / move</td></tr>
+          <tr><td>I</td><td>Insert keyframe (opacity, location)</td></tr>
+          <tr><td>Ctrl+C</td><td>Undo (not Ctrl+Z!)</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>Transitions:</strong> Shift-select both clips → Add Transitions → Wipe (adjust angle/direction)</li>
+          <li><strong>Text fade:</strong> keyframe opacity 0→1 at start, 1→0 at end using I key</li>
+          <li><strong>Text slide:</strong> keyframe location X at start and end positions</li>
+          <li><strong>Speed ramp:</strong> K to isolate → Time → Show Retiming Keys → G on end key</li>
+          <li><strong>Render:</strong> Encoding → Perceptually Lossless; 200% = 4K output</li>
+        </ul>
+      </div>
+
+      <!-- Freeze frame intro -->
+      <div class="card" data-cat="edit">
+        <div class="card-title">Freeze Frame Character Intro (CapCut)</div>
+        <div class="card-meta">人物定格介紹效果 — CapCut tutorial</div>
+        <ol class="steps">
+          <li>Tap clip at the moment → <strong>Freeze Frame</strong> (3-sec still generated)</li>
+          <li>Delete the video after the freeze frame</li>
+          <li>Duplicate freeze frame → set as <strong>Picture-in-Picture</strong></li>
+          <li>PiP layer: <strong>Custom Removal</strong> → paint to cut out the person</li>
+          <li>Keyframe: scale person up + shift position left over time</li>
+          <li>Add <strong>blur effect</strong> to main (bottom) track — creates depth</li>
+          <li>Add brush sticker → <strong>Layers panel</strong> → move sticker behind person</li>
+          <li>Add text → <strong>Collapse</strong> entry animation → position on sticker</li>
+        </ol>
+      </div>
+
+      <!-- DJI Mimo -->
+      <div class="card" data-cat="edit">
+        <div class="card-title">DJI Mimo App (Free)</div>
+        <div class="card-meta">DJI Mimo App Beginners Tutorial</div>
+        <ol class="steps">
+          <li>Connect camera → open Mimo → join DJI Mimo network</li>
+          <li>Batch select clips → download arrow → transfers to app</li>
+          <li>Editor → New Project → scrub with finger, drag edges to trim</li>
+          <li>Tap between clips → choose transition (blur, dissolve)</li>
+          <li>Add music from built-in library</li>
+          <li>Export to phone gallery</li>
+        </ol>
+        <ul class="tips spacer">
+          <li><strong>Academy section:</strong> 15 camera-specific video courses with progress tracking</li>
+          <li><strong>Shot guides:</strong> pre-built framing guides for Seaside, City, Food shots</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ COLOR GRADING ══════════════════ -->
+  <section class="section" data-section="grade">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--grade)"></div>
+      <h2>🎨 Color Grading</h2>
+    </div>
+    <div class="grid">
+
+      <!-- DaVinci node order -->
+      <div class="card" data-cat="grade">
+        <div class="card-title">DaVinci Resolve Node Order</div>
+        <div class="card-meta">Pocket 4P Color Grading Session (Dehancer + Phantom LUTs)</div>
+        <div class="rule">WB → Exposure → LUT → Color Slice → Dehancer → Saturation</div>
+        <ul class="tips">
+          <li><strong>Start</strong> on your best/most inspiring shot — sets direction, keeps you motivated</li>
+          <li><strong>Apply LUT first</strong> before exposure tweaks — helps you see the final direction</li>
+          <li><strong>Tone curve for mood:</strong> drop for moody/dark; push blacks up slightly; lift highlights</li>
+          <li><strong>Dehancer (Kodak film print):</strong> adds grain + halation — the organic layer LUTs alone can't replicate</li>
+          <li><strong>Color Slice:</strong> targeted hue/sat adjustments per color range, after LUT</li>
+          <li>DaVinci Resolve is free and handles the full workflow</li>
+        </ul>
+      </div>
+
+      <!-- Pocket 4P True Log -->
+      <div class="card" data-cat="grade">
+        <div class="card-title">Pocket 4P True Log — LUT Workaround</div>
+        <div class="card-meta">Pocket 4P Color Grading Session</div>
+        <ul class="tips">
+          <li>No dedicated Pocket 4P LUT exists — use <strong>Phantom LUTs' Sony S-Log 3 version</strong></li>
+          <li>Different sensor, but results are excellent in practice</li>
+          <li>Apply at the LUT node; adjust exposure after to taste</li>
+          <li>Phantom LUTs available for Pocket 3 and Sony S-Log 3</li>
+        </ul>
+      </div>
+
+      <!-- D-Log M grading setup — consolidated from 3 videos -->
+      <div class="card" data-cat="grade">
+        <div class="card-title">D-Log M Setup for Grading</div>
+        <div class="card-meta">6-Step Cinematic + Ultimate Settings + Pocket 4 Fixes (consolidated)</div>
+        <ul class="tips">
+          <li>Enable <strong>HEVC compression</strong> first — required for D-Log M 10-bit</li>
+          <li>Use <strong>ND filter</strong> to follow 180° shutter rule outdoors</li>
+          <li>Daytime ISO: 50–400; Evening: 50–800</li>
+          <li><strong>DJI official free D-Log M LUT</strong> for Premiere — drag and drop, then further stylize</li>
+          <li>D-Log only worth it if you have time to grade — Normal mode looks better without grading</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ COMPOSITION ══════════════════ -->
+  <section class="section" data-section="compose">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--compose)"></div>
+      <h2>📸 Composition</h2>
+    </div>
+    <div class="grid">
+
+      <!-- 9-shot rule -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">9-Shot Rule — Location Coverage</div>
+        <div class="card-meta">Beginner vs Pro Gimbal Moves with DJI Pocket 3</div>
+        <table>
+          <tr><th>Count</th><th>Shot type</th></tr>
+          <tr><td>×2</td><td>Extreme wide (environment context)</td></tr>
+          <tr><td>×2</td><td>Wide</td></tr>
+          <tr><td>×2</td><td>Medium</td></tr>
+          <tr><td>×2</td><td>Close-up (detail, hands, face)</td></tr>
+          <tr><td>×1</td><td>Unique angle (low, high, through something)</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Use this at every location — guarantees enough coverage to cut a sequence</li>
+          <li>Beginners stay on wide; pros get physically close for close-ups</li>
+        </ul>
+      </div>
+
+      <!-- Cinematic gimbal + storyboarding — consolidated from 2 videos -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">Cinematic Shooting Principles</div>
+        <div class="card-meta">Beginner vs Pro Gimbal Moves + 6-Step Cinematic (consolidated)</div>
+        <ul class="tips">
+          <li><strong>Plan before record:</strong> choose one clear direction per shot; know what you're getting before pressing record</li>
+          <li><strong>Dirty the frame:</strong> shoot through arches, plants, doorways — foreground creates depth and dimension</li>
+          <li><strong>Plant your feet:</strong> a slow pan/tilt from one spot beats aimless walking</li>
+          <li><strong>Reaction shots:</strong> turn camera on people's faces — human emotion grounds the story</li>
+          <li><strong>Storyboard actions:</strong> break a single action into 3–5 shots from different angles/sizes instead of one long take</li>
+          <li><strong>Pre-composition follow:</strong> lock subject on golden ratio point then track — consistent framing automatically</li>
+        </ul>
+      </div>
+
+      <!-- Rainy day -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">Rainy Day Photography</div>
+        <div class="card-meta">Rainy Day Photography Composition</div>
+        <ul class="tips">
+          <li><strong>Rain streaks visible:</strong> need a dark background (wall, foliage, overcast sky) — not blue sky</li>
+          <li><strong>Bokeh drops:</strong> focus on a foreground object (branch, pavement); large aperture → rain blurs into circles</li>
+          <li><strong>Splash shots:</strong> squat low, fast shutter, patience — shoot many frames</li>
+          <li><strong>Glass/window:</strong> large aperture through rain-covered glass → dreamy oil-painting bokeh; manual focus if needed</li>
+          <li><strong>Puddle reflections:</strong> get low for mirror-like effect</li>
+          <li>Fewer people out = exclusive, undisturbed access to locations</li>
+        </ul>
+      </div>
+
+      <!-- Portrait poses — consolidated from 3 shorts -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">Portrait Poses (Phone)</div>
+        <div class="card-meta">3 portrait/pose videos consolidated</div>
+        <table>
+          <tr><th>Goal</th><th>Technique</th></tr>
+          <tr><td>Full body tall</td><td>Friend steps back; phone at chest height; tilt slightly up; feet near bottom edge</td></tr>
+          <tr><td>Half body slim</td><td>3 paces back; 2× zoom; phone at hairline; slight downward tilt; eyebrows on top grid</td></tr>
+          <tr><td>Korean wide</td><td>Friend holds phone overhead; 0.6× zoom; tilt down; subject in bottom 2 grid sections</td></tr>
+          <tr><td>Walking</td><td>Phone slightly tilted up; subject strides while looking to the side</td></tr>
+          <tr><td>Snow/scenery selfie</td><td>0.5× ultra-wide; film scenery first; swing phone backward smoothly to reveal yourself</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>2× zoom + stepped back</strong> is always more flattering than wide-angle close-up</li>
+          <li>Leave gap at bottom for leg lengthening in post</li>
+        </ul>
+      </div>
+
+      <!-- Food photography -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">Food Photography (Phone)</div>
+        <div class="card-meta">手把手教你用手機拍美食大片</div>
+        <ul class="tips">
+          <li>Step back arm's length → <strong>2× zoom</strong> at 45° angle → subject on grid line → leave space top and bottom</li>
+          <li><strong>Amber / warm filter</strong> — warm tones make food look more appetizing</li>
+          <li><strong>Long-press subject</strong> to lock focus → creates shallow depth-of-field feel on any phone</li>
+          <li>Portrait mode → blur background; use bowl/plate edge as natural frame</li>
+          <li>Add a close-up of texture detail (sauce surface, noodles) to vary the sequence</li>
+        </ul>
+      </div>
+
+      <!-- DIY lighting -->
+      <div class="card" data-cat="compose">
+        <div class="card-title">DIY Light Effects</div>
+        <div class="card-meta">攝影師拍攝手法分享 — practical lighting tricks</div>
+        <table>
+          <tr><th>Effect</th><th>How</th></tr>
+          <tr><td>Sparkle / shimmer</td><td>Flashlight through a bag of water</td></tr>
+          <tr><td>Warm sun</td><td>Move candle slowly past a small flashlight</td></tr>
+          <tr><td>Morning window light</td><td>Slowly open two pieces of paper to reveal a gap</td></tr>
+          <tr><td>Sunset shadow</td><td>Flashlight through a hollow object</td></tr>
+          <tr><td>Dappled light</td><td>Move colander slowly in front of flashlight</td></tr>
+          <tr><td>Leaf flicker</td><td>Rotate leaves in front of a light source</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Slow, controlled movement is essential — fast movement loses the effect</li>
+          <li>Works best in dark, controlled environments</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Generated from your YouTube editing playlist ·
+  <a href="https://github.com/lcheng61/youtube-edit-notes" target="_blank">github.com/lcheng61/youtube-edit-notes</a>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const sections = document.querySelectorAll('.section[data-section]');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      sections.forEach(s => {
+        s.classList.toggle('hidden', target !== 'all' && s.dataset.section !== target);
+      });
+    });
+  });
+</script>
+</body>
+</html>
