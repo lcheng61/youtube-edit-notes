@@ -2,11 +2,16 @@
 """
 Extract video editing technique notes from YouTube video transcripts.
 
+Extraction mode (auto-detected):
+  - If ANTHROPIC_API_KEY is set (or --api-key given): uses Claude AI
+  - Otherwise: uses keyword/heuristic extraction (no API key needed)
+  - --no-api: force heuristic mode even if a key is available
+
 Usage:
-  python extract_notes.py urls.txt
-  python extract_notes.py "Liked videos.csv"
+  python extract_notes.py video_editing_playlist.csv
+  python extract_notes.py video_editing_playlist.csv --output notes/ --limit 10
   python extract_notes.py https://www.youtube.com/watch?v=abc123
-  python extract_notes.py urls.txt --limit 10 --output my_notes/
+  python extract_notes.py urls.txt --no-api
 """
 
 import argparse
@@ -17,29 +22,27 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
-import anthropic
 
+# ---------------------------------------------------------------------------
+# Input parsing
+# ---------------------------------------------------------------------------
 
 def parse_input(source: str) -> list[dict]:
-    """Parse input: CSV file, text file, or single URL."""
     if source.startswith("http"):
         return [{"url": source}]
-
     path = Path(source)
     if not path.exists():
         print(f"Error: {source} not found", file=sys.stderr)
         sys.exit(1)
-
     if path.suffix.lower() == ".csv":
         return _parse_takeout_csv(path)
     return _parse_url_list(path)
 
 
 def _parse_takeout_csv(path: Path) -> list[dict]:
-    """Parse Google Takeout 'Liked videos.csv' — columns: Video ID, Playlist Video Creation Timestamp."""
+    """Parse Google Takeout playlist CSV — columns: Video ID, Playlist Video Creation Timestamp."""
     videos = []
     with open(path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -51,7 +54,6 @@ def _parse_takeout_csv(path: Path) -> list[dict]:
 
 
 def _parse_url_list(path: Path) -> list[dict]:
-    """Parse plain text file with one YouTube URL per line. Lines starting with # are skipped."""
     videos = []
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -61,12 +63,13 @@ def _parse_url_list(path: Path) -> list[dict]:
     return videos
 
 
+# ---------------------------------------------------------------------------
+# Transcript download + VTT parsing
+# ---------------------------------------------------------------------------
+
 def download_transcript(url: str, work_dir: Path) -> tuple[str | None, str]:
-    """
-    Download transcript via yt-dlp into work_dir.
-    Returns (vtt_path, video_title) — vtt_path is None if no captions available.
-    """
-    result = subprocess.run(
+    """Download transcript via yt-dlp. Returns (vtt_path, title)."""
+    subprocess.run(
         [
             "yt-dlp",
             "--write-auto-sub",
@@ -92,25 +95,18 @@ def download_transcript(url: str, work_dir: Path) -> tuple[str | None, str]:
         break
 
     vtt_files = list(work_dir.glob("*.vtt"))
-    if not vtt_files:
-        return None, title
-
-    return str(vtt_files[0]), title
+    return (str(vtt_files[0]) if vtt_files else None, title)
 
 
 def parse_vtt(vtt_path: str) -> str:
     """
     Convert YouTube VTT auto-captions to plain text.
-
-    YouTube VTT repeats overlapping cue content (each cue shows current + upcoming words).
-    Strategy: for each cue, only keep text that wasn't already in the previous cue.
+    YouTube VTT repeats overlapping cue content; keep only each cue's new portion.
     """
     with open(vtt_path, encoding="utf-8") as f:
         content = f.read()
 
-    # Split into blocks separated by blank lines
     blocks = re.split(r"\n\n+", content)
-
     result = []
     prev_text = ""
 
@@ -127,7 +123,6 @@ def parse_vtt(vtt_path: str) -> str:
                 or re.match(r"^\d+$", line)
             ):
                 continue
-            # Strip HTML tags (YouTube adds <c>, <00:00:00.000>, etc.)
             line = re.sub(r"<[^>]+>", "", line).strip()
             if line:
                 lines.append(line)
@@ -136,10 +131,8 @@ def parse_vtt(vtt_path: str) -> str:
             continue
 
         text = " ".join(lines)
-        # Skip if this cue is a prefix of or identical to the previous one
         if prev_text and prev_text.startswith(text):
             continue
-        # Append only the new portion when this cue extends the previous
         if text.startswith(prev_text) and prev_text:
             new_part = text[len(prev_text):].strip()
             if new_part:
@@ -151,12 +144,15 @@ def parse_vtt(vtt_path: str) -> str:
     return " ".join(result)
 
 
-def extract_techniques(transcript: str, title: str, client: anthropic.Anthropic) -> str:
-    """
-    Call Claude API to extract editing techniques from transcript.
-    Returns markdown-formatted notes string.
-    """
-    # Limit transcript length to avoid excessive tokens (~12k chars ≈ ~3k tokens)
+# ---------------------------------------------------------------------------
+# Claude API extraction
+# ---------------------------------------------------------------------------
+
+def extract_techniques_api(transcript: str, title: str, api_key: str) -> str:
+    """Call Claude API to extract editing techniques. Returns markdown."""
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=api_key)
     truncated = transcript[:14000]
 
     prompt = f"""You are analyzing a YouTube video transcript to extract video editing skills, techniques, and tips.
@@ -189,7 +185,7 @@ Transitions, motion graphics, visual effects, or animation.
 ## Key Takeaways
 2–3 most important and actionable lessons from this video.
 
-Be specific and use concrete details from the transcript. If the video doesn't have enough editing content to fill a section, omit that section entirely."""
+Be specific and use concrete details from the transcript. Omit sections with nothing to add."""
 
     parts = []
     with client.messages.stream(
@@ -206,8 +202,147 @@ Be specific and use concrete details from the transcript. If the video doesn't h
     return "".join(parts)
 
 
+# ---------------------------------------------------------------------------
+# Heuristic extraction (no API key required)
+# ---------------------------------------------------------------------------
+
+_TECHNIQUE_KEYWORDS: dict[str, tuple[int, list[str]]] = {
+    "step_by_step": (3, [
+        "step", "start by", "begin with", "first thing", "last step",
+        "how to", "i'll show you", "let me show",
+    ]),
+    "instruction": (3, [
+        "you can", "you should", "you need to", "you want to", "you have to",
+        "make sure", "don't forget", "important", "key is",
+        "tip ", "trick ", "shortcut",
+    ]),
+    "sequence": (2, [
+        " first ", " second ", " third ", " then ", " next ", " finally ",
+        "after that", "now we", "once you",
+    ]),
+    "action": (2, [
+        "click", "press", "drag", "select", "go to", "enable",
+        "disable", "toggle", "adjust", "set ", "increase", "decrease",
+        "add ", "remove", "delete", "copy", "paste", "duplicate",
+        "export", "import", "render", "apply",
+    ]),
+    "editing_vocab": (2, [
+        "cut", "trim", "splice", "blend", "fade", "dissolve",
+        "transition", "keyframe", "color grade", "color grading",
+        "timeline", "sequence", "clip", "layer", "track", "node",
+        "effect", "filter", "preset", "lut", "opacity", "mask",
+        "contrast", "saturation", "exposure", "highlights", "shadows",
+        "b-roll", "a-roll", "jump cut", "j-cut", "l-cut",
+        "motion blur", "slow motion", "time lapse", "speed ramp",
+        "audio mix", "sound design", "music sync",
+    ]),
+    "tools": (2, [
+        "davinci resolve", "premiere pro", "final cut", "capcut",
+        "after effects", "blender", "lightroom", "photoshop",
+        "protools", "audition", "audacity", "fcpx", "resolve", "fusion",
+    ]),
+}
+
+_TOOL_NAMES = [
+    "davinci resolve", "premiere pro", "final cut pro", "final cut",
+    "capcut", "after effects", "blender", "lightroom", "photoshop",
+    "adobe audition", "audacity", "protools", "imovie", "kdenlive",
+    "fcpx", "resolve", "fusion", "motion",
+]
+
+
+def _score_sentence(s: str) -> int:
+    sl = s.lower()
+    total = 0
+    for _cat, (weight, keywords) in _TECHNIQUE_KEYWORDS.items():
+        for kw in keywords:
+            if kw in sl:
+                total += weight
+                break
+    return total
+
+
+def _find_tools(text: str) -> list[str]:
+    tl = text.lower()
+    seen: set[str] = set()
+    found = []
+    for tool in _TOOL_NAMES:
+        if tool in tl and tool not in seen:
+            seen.add(tool)
+            found.append(tool.title())
+    return found
+
+
+def _split_sentences(text: str) -> list[str]:
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    result = []
+    for s in parts:
+        s = s.strip()
+        if not s:
+            continue
+        if len(s) > 180:
+            sub = re.split(r"\s+(?:and|but|so|because|since)\s+", s)
+            result.extend(p.strip() for p in sub if p.strip())
+        else:
+            result.append(s)
+    return result
+
+
+def extract_techniques_heuristic(transcript: str, title: str) -> str:
+    """Extract editing techniques via keyword scoring (no API). Returns markdown."""
+    sentences = _split_sentences(transcript)
+    scored = [(s, _score_sentence(s)) for s in sentences]
+
+    high = sorted([(s, sc) for s, sc in scored if sc >= 3], key=lambda x: -x[1])
+    medium = sorted([(s, sc) for s, sc in scored if sc == 2], key=lambda x: -x[1])
+    tools = _find_tools(transcript)
+
+    out: list[str] = []
+
+    if high:
+        out.append("## Key Techniques & Instructions\n")
+        seen: set[str] = set()
+        for s, _ in high[:20]:
+            key = s.lower()[:55]
+            if key not in seen:
+                seen.add(key)
+                out.append(f"- {s}")
+
+    if tools:
+        out.append("\n## Software & Tools Mentioned\n")
+        out.extend(f"- {t}" for t in tools)
+
+    if medium:
+        out.append("\n## Workflow & Tips\n")
+        seen = set()
+        for s, _ in medium[:15]:
+            key = s.lower()[:55]
+            if key not in seen:
+                seen.add(key)
+                out.append(f"- {s}")
+
+    out.append("\n## Transcript Excerpt\n")
+    out.append("```")
+    out.append(transcript[:2500])
+    if len(transcript) > 2500:
+        out.append(f"\n... [{len(transcript) - 2500:,} more characters not shown]")
+    out.append("```")
+
+    if not high and not medium:
+        return (
+            "*No clear editing techniques found by keyword analysis.*\n\n"
+            f"**Transcript ({len(transcript):,} chars):**\n\n"
+            f"```\n{transcript[:4000]}\n```"
+        )
+
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
 def sanitize_filename(title: str) -> str:
-    """Convert a video title into a safe filename slug."""
     if not title:
         return "unknown"
     slug = re.sub(r"[^\w\s-]", "", title)
@@ -215,8 +350,7 @@ def sanitize_filename(title: str) -> str:
     return slug[:60] or "unknown"
 
 
-def save_notes(notes: str, title: str, url: str, output_dir: Path) -> Path:
-    """Write notes markdown file, avoiding filename collisions."""
+def save_notes(notes: str, title: str, url: str, output_dir: Path, mode: str) -> Path:
     base = sanitize_filename(title)
     candidate = output_dir / f"{base}.md"
     counter = 1
@@ -226,38 +360,46 @@ def save_notes(notes: str, title: str, url: str, output_dir: Path) -> Path:
 
     with open(candidate, "w", encoding="utf-8") as f:
         f.write(f"# {title or 'Unknown Video'}\n\n")
-        f.write(f"**Source:** {url}\n\n")
+        f.write(f"**Source:** {url}\n")
+        f.write(f"**Extraction:** {mode}\n\n")
         f.write("---\n\n")
         f.write(notes)
 
     return candidate
 
 
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Extract video editing technique notes from YouTube transcripts",
+        description=(
+            "Extract video editing technique notes from YouTube transcripts. "
+            "Uses Claude AI if ANTHROPIC_API_KEY is set, otherwise falls back to keyword extraction."
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python extract_notes.py urls.txt
-  python extract_notes.py "Liked videos.csv"
-  python extract_notes.py https://www.youtube.com/watch?v=abc123
+  python extract_notes.py video_editing_playlist.csv
   python extract_notes.py urls.txt --limit 10 --output my_notes/
+  python extract_notes.py https://www.youtube.com/watch?v=abc123
+  python extract_notes.py video_editing_playlist.csv --no-api
         """,
     )
     parser.add_argument(
         "input",
-        help="YouTube URL, plain-text file of URLs (one per line), or Google Takeout 'Liked videos.csv'",
+        help="YouTube URL, plain-text URL list, or Google Takeout playlist CSV",
     )
     parser.add_argument(
         "-o", "--output",
         default="notes",
-        help="Directory for output markdown files (default: notes/)",
+        help="Output directory for markdown files (default: notes/)",
     )
     parser.add_argument(
         "-t", "--transcripts",
         default=".transcripts",
-        help="Directory to cache downloaded transcripts (default: .transcripts/)",
+        help="Directory to cache downloaded VTT files (default: .transcripts/)",
     )
     parser.add_argument(
         "-n", "--limit",
@@ -266,12 +408,17 @@ Examples:
     )
     parser.add_argument(
         "--api-key",
-        help="Anthropic API key (default: ANTHROPIC_API_KEY env var)",
+        help="Anthropic API key (overrides ANTHROPIC_API_KEY env var)",
+    )
+    parser.add_argument(
+        "--no-api",
+        action="store_true",
+        help="Skip Claude API; use keyword/heuristic extraction only",
     )
     args = parser.parse_args()
 
     if not shutil.which("yt-dlp"):
-        print("Error: yt-dlp not found. Install it with: pip install yt-dlp", file=sys.stderr)
+        print("Error: yt-dlp not found. Install with: pip install yt-dlp", file=sys.stderr)
         sys.exit(1)
 
     output_dir = Path(args.output)
@@ -279,7 +426,20 @@ Examples:
     output_dir.mkdir(parents=True, exist_ok=True)
     transcript_dir.mkdir(parents=True, exist_ok=True)
 
-    client = anthropic.Anthropic(api_key=args.api_key or os.environ.get("ANTHROPIC_API_KEY"))
+    # Decide mode
+    api_key = args.api_key or os.environ.get("ANTHROPIC_API_KEY", "")
+    use_api = bool(api_key) and not args.no_api
+
+    if use_api:
+        mode_label = "Claude AI (claude-opus-5)"
+        print(f"Extraction mode: {mode_label}")
+    else:
+        mode_label = "keyword heuristics (no API)"
+        if not api_key and not args.no_api:
+            print("ANTHROPIC_API_KEY not set — using keyword/heuristic extraction.")
+        else:
+            print("Extraction mode: keyword heuristics (--no-api)")
+    print()
 
     videos = parse_input(args.input)
     if args.limit:
@@ -297,7 +457,6 @@ Examples:
         url = video["url"]
         print(f"[{i}/{len(videos)}] {url}")
 
-        # Isolate each video's downloaded files in its own subdirectory
         vid_id = url.split("v=")[-1].split("&")[0] if "v=" in url else f"video_{i}"
         vid_dir = transcript_dir / vid_id
         vid_dir.mkdir(exist_ok=True)
@@ -328,29 +487,36 @@ Examples:
             print("  Transcript too short — skipping")
             failed.append(url)
             continue
-        print(f"  Transcript length: {len(transcript_text):,} chars")
+        print(f"  Transcript: {len(transcript_text):,} chars")
 
-        print("  Extracting techniques", end="", flush=True)
-        try:
-            notes = extract_techniques(transcript_text, title, client)
-        except anthropic.APIError as e:
-            print(f"\n  Claude API error: {e}")
-            failed.append(url)
-            continue
+        if use_api:
+            print("  Extracting with Claude", end="", flush=True)
+            try:
+                notes = extract_techniques_api(transcript_text, title, api_key)
+                this_mode = mode_label
+            except Exception as e:
+                print(f"\n  API error: {e} — falling back to heuristic")
+                notes = extract_techniques_heuristic(transcript_text, title)
+                this_mode = "keyword heuristics (API fallback)"
+        else:
+            print("  Extracting with heuristics...", end=" ", flush=True)
+            notes = extract_techniques_heuristic(transcript_text, title)
+            this_mode = mode_label
+            print("done")
 
-        notes_path = save_notes(notes, title, url, output_dir)
+        notes_path = save_notes(notes, title, url, output_dir, this_mode)
         print(f"  Saved: {notes_path}")
         succeeded += 1
         print()
 
-    print("=" * 50)
+    print("=" * 55)
     print(f"Done. {succeeded}/{len(videos)} succeeded.")
     if succeeded:
-        print(f"Notes saved in: {output_dir}/")
+        print(f"Notes in: {output_dir}/")
     if failed:
         print(f"\nFailed ({len(failed)}):")
-        for url in failed:
-            print(f"  {url}")
+        for u in failed:
+            print(f"  {u}")
 
 
 if __name__ == "__main__":
