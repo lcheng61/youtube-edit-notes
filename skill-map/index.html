@@ -12,6 +12,8 @@
     --text: #1a202c;
     --muted: #718096;
     --accent: #2563eb;
+    --del-btn: #ef4444;
+    --star-active: #f59e0b;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -25,10 +27,13 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px; }
   h1 { font-size: 1.5rem; margin-bottom: 4px; }
-  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
-  .search-row { display: flex; gap: 10px; margin-bottom: 20px; }
-  #search { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  #search { flex: 1; min-width: 180px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px;
             background: var(--card-bg); color: var(--text); font-size: 1rem; }
+  .toggle-btn { padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px;
+                background: var(--card-bg); color: var(--muted); cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
+  .toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
   .cat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
               padding: 16px; cursor: pointer; transition: box-shadow 0.15s; }
@@ -46,14 +51,32 @@
               padding: 6px 14px; cursor: pointer; color: var(--text); margin-bottom: 16px; font-size: 0.9rem; }
   #detail-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
   #detail-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-  #detail-search { width: 100%; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px;
-                   background: var(--card-bg); color: var(--text); font-size: 0.95rem; margin-bottom: 14px; }
+  .detail-toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  #detail-search { flex: 1; min-width: 180px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px;
+                   background: var(--card-bg); color: var(--text); font-size: 0.95rem; }
+  .sort-btn { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+              background: var(--card-bg); color: var(--muted); cursor: pointer; font-size: 0.82rem; white-space: nowrap; }
+  .sort-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   #video-list { list-style: none; }
-  #video-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  #video-list li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; display: flex; align-items: flex-start; gap: 8px; }
   #video-list li:last-child { border-bottom: none; }
-  #video-list a { color: var(--accent); text-decoration: none; }
-  #video-list a:hover { text-decoration: underline; }
-  .channel-tag { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+  #video-list li.deleted { display: none; }
+  #video-list li.deleted.show-deleted { display: flex; opacity: 0.4; }
+  .v-info { flex: 1; min-width: 0; }
+  .v-info a { color: var(--accent); text-decoration: none; display: block; }
+  .v-info a:hover { text-decoration: underline; }
+  .channel-tag { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  /* vote button */
+  .vote-btn { background: none; border: 1px solid var(--border); border-radius: 6px;
+              padding: 3px 8px; cursor: pointer; font-size: 0.75rem; color: var(--muted);
+              white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 3px;
+              transition: all 0.1s; }
+  .vote-btn.voted { background: var(--star-active); border-color: var(--star-active); color: #fff; }
+  .vote-btn:hover:not(.voted) { border-color: var(--star-active); color: var(--star-active); }
+  /* delete button */
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem;
+             padding: 2px 4px; flex-shrink: 0; line-height: 1; border-radius: 4px; transition: color 0.1s; }
+  .del-btn:hover { color: var(--del-btn); }
   #overview { display: block; }
 </style>
 </head>
@@ -62,8 +85,9 @@
 <div id="overview">
   <h1>YouTube Skill Map</h1>
   <p class="subtitle">2,590 skill-related videos across 15 categories · classified from watch history</p>
-  <div class="search-row">
+  <div class="toolbar">
     <input id="search" type="search" placeholder="Filter categories…" oninput="filterCats(this.value)">
+    <button class="toggle-btn" id="starred-overview-btn" onclick="toggleStarredOverview()">⭐ Show starred only</button>
   </div>
   <div class="grid" id="cat-grid"></div>
 </div>
@@ -72,7 +96,12 @@
   <button class="back-btn" onclick="showOverview()">← Back</button>
   <div id="detail-title"></div>
   <div id="detail-count"></div>
-  <input id="detail-search" type="search" placeholder="Search videos in this category…" oninput="filterVideos(this.value)">
+  <div class="detail-toolbar">
+    <input id="detail-search" type="search" placeholder="Search videos…" oninput="filterVideos(this.value)">
+    <button class="sort-btn active" id="sort-default" onclick="setSort('default')">Default</button>
+    <button class="sort-btn" id="sort-stars" onclick="setSort('stars')">⭐ By stars</button>
+    <button class="toggle-btn" id="show-deleted-btn" onclick="toggleDeleted()">Show hidden</button>
+  </div>
   <ul id="video-list"></ul>
 </div>
 
@@ -127,27 +156,95 @@ const DATA = {
 
 const MAX_COUNT = Math.max(...Object.values(DATA).map(d => d.count));
 
+// ── localStorage helpers ──
+function getDeleted() { return new Set(JSON.parse(localStorage.getItem('sm_deleted') || '[]')); }
+function getVotes()   { return JSON.parse(localStorage.getItem('sm_votes') || '{}'); }
+
+function toggleDelete(id, li) {
+  const del = getDeleted();
+  if (del.has(id)) { del.delete(id); li.classList.remove('deleted'); }
+  else             { del.add(id);    li.classList.add('deleted'); }
+  localStorage.setItem('sm_deleted', JSON.stringify([...del]));
+  updateDetailCount();
+}
+
+function toggleVote(id, btn) {
+  const votes = getVotes();
+  if (votes[id]) { delete votes[id]; btn.classList.remove('voted'); btn.querySelector('.v-count').textContent = ''; }
+  else           { votes[id] = 1;    btn.classList.add('voted');    btn.querySelector('.v-count').textContent = '1'; }
+  localStorage.setItem('sm_votes', JSON.stringify(votes));
+  if (currentSort === 'stars') renderVideos(allVideos);
+}
+
+// ── State ──
 let currentCat = null;
 let allVideos = [];
+let currentSort = 'default';
+let showDeletedFlag = false;
+let starredOverviewFlag = false;
+
+function setSort(mode) {
+  currentSort = mode;
+  document.getElementById('sort-default').classList.toggle('active', mode === 'default');
+  document.getElementById('sort-stars').classList.toggle('active', mode === 'stars');
+  renderVideos(allVideos);
+}
+
+function toggleDeleted() {
+  showDeletedFlag = !showDeletedFlag;
+  document.getElementById('show-deleted-btn').classList.toggle('active', showDeletedFlag);
+  document.querySelectorAll('#video-list li.deleted').forEach(li => {
+    li.classList.toggle('show-deleted', showDeletedFlag);
+  });
+}
+
+function toggleStarredOverview() {
+  starredOverviewFlag = !starredOverviewFlag;
+  document.getElementById('starred-overview-btn').classList.toggle('active', starredOverviewFlag);
+  filterCats(document.getElementById('search').value);
+}
+
+// ── Category grid ──
+function getStarCountForCat(catFile) {
+  const votes = getVotes();
+  // Count starred videos in this category — requires loaded data, skip for overview
+  return Object.keys(votes).filter(id => id.startsWith(catFile.replace('.md','') + '::') || false).length;
+}
 
 function renderCats(cats) {
   const grid = document.getElementById('cat-grid');
-  grid.innerHTML = cats.map(([name, d]) => `
-    <div class="cat-card" onclick="showCat('${name}')">
+  const votes = getVotes();
+  grid.innerHTML = cats.map(([name, d]) => {
+    return `<div class="cat-card" onclick="showCat('${escAttr(name)}')">
       <div class="cat-header">
         <span class="cat-title">${d.emoji} ${name}</span>
         <span class="cat-count" style="background:${d.color}">${d.count.toLocaleString()}</span>
       </div>
       <div class="cat-bar" style="width:${Math.round(d.count/MAX_COUNT*100)}%;background:${d.color};opacity:0.5"></div>
       <div class="cat-preview">${d.preview}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function filterCats(q) {
   q = q.toLowerCase();
-  const filtered = Object.entries(DATA).filter(([name, d]) =>
+  let filtered = Object.entries(DATA).filter(([name, d]) =>
     name.toLowerCase().includes(q) || d.preview.toLowerCase().includes(q));
+  if (starredOverviewFlag) {
+    const votes = getVotes();
+    filtered = filtered.filter(([, d]) =>
+      Object.keys(votes).some(k => k.startsWith(d.file + '::')));
+  }
   renderCats(filtered);
+}
+
+// ── Detail view ──
+function updateDetailCount() {
+  if (!currentCat) return;
+  const del = getDeleted();
+  const visible = allVideos.filter(v => !del.has(DATA[currentCat].file + '::' + v.id)).length;
+  document.getElementById('detail-count').textContent =
+    `${DATA[currentCat].count.toLocaleString()} videos · ${visible} visible`;
 }
 
 async function showCat(name) {
@@ -156,28 +253,57 @@ async function showCat(name) {
   const detail = document.getElementById('detail');
   detail.classList.add('active');
   document.getElementById('detail-title').textContent = DATA[name].emoji + ' ' + name;
-  document.getElementById('detail-count').textContent = `${DATA[name].count.toLocaleString()} videos`;
   document.getElementById('detail-search').value = '';
+  currentSort = 'default';
+  showDeletedFlag = false;
+  document.getElementById('sort-default').classList.add('active');
+  document.getElementById('sort-stars').classList.remove('active');
+  document.getElementById('show-deleted-btn').classList.remove('active');
 
-  // Parse the markdown file
   const resp = await fetch(DATA[name].file);
   const text = await resp.text();
   allVideos = [];
   const lines = text.split('\n');
   for (const line of lines) {
     const m = line.match(/^- \[(.+?)\]\((https?:\/\/[^\)]+)\)(?: · (.+))?$/);
-    if (m) allVideos.push({ title: m[1], url: m[2], channel: m[3] || '' });
+    if (m) {
+      const urlParts = m[2].match(/v=([^&]+)/);
+      const vid = urlParts ? urlParts[1] : m[2];
+      allVideos.push({ id: vid, title: m[1], url: m[2], channel: m[3] || '' });
+    }
   }
+  updateDetailCount();
   renderVideos(allVideos);
 }
 
 function renderVideos(videos) {
+  const del = getDeleted();
+  const votes = getVotes();
+  const fileKey = currentCat ? DATA[currentCat].file : '';
+
+  let sorted = [...videos];
+  if (currentSort === 'stars') {
+    sorted.sort((a, b) => (votes[fileKey + '::' + b.id] || 0) - (votes[fileKey + '::' + a.id] || 0));
+  }
+
   const ul = document.getElementById('video-list');
-  ul.innerHTML = videos.map(v =>
-    `<li><a href="${v.url}" target="_blank" rel="noopener">${escHtml(v.title)}</a>` +
-    (v.channel ? `<div class="channel-tag">${escHtml(v.channel)}</div>` : '') +
-    '</li>'
-  ).join('');
+  ul.innerHTML = sorted.map(v => {
+    const key = fileKey + '::' + v.id;
+    const isDeleted = del.has(key);
+    const isVoted = !!votes[key];
+    return `<li class="${isDeleted ? 'deleted' : ''} ${isDeleted && showDeletedFlag ? 'show-deleted' : ''}">
+      <button class="vote-btn ${isVoted ? 'voted' : ''}" onclick="toggleVote('${escAttr(key)}', this)" title="Star this video">
+        ⭐ <span class="v-count">${isVoted ? '1' : ''}</span>
+      </button>
+      <div class="v-info">
+        <a href="${escAttr(v.url)}" target="_blank" rel="noopener">${escHtml(v.title)}</a>
+        ${v.channel ? `<div class="channel-tag">${escHtml(v.channel)}</div>` : ''}
+      </div>
+      <button class="del-btn" onclick="toggleDelete('${escAttr(key)}', this.closest('li'))" title="${isDeleted ? 'Restore' : 'Hide this video'}">
+        ${isDeleted ? '↩' : '✕'}
+      </button>
+    </li>`;
+  }).join('');
 }
 
 function filterVideos(q) {
@@ -190,13 +316,16 @@ function showOverview() {
   document.getElementById('detail').classList.remove('active');
   document.getElementById('overview').style.display = 'block';
   currentCat = null;
+  filterCats(document.getElementById('search').value);
 }
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function escAttr(s) {
+  return s.replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+}
 
-// Initial render
 renderCats(Object.entries(DATA));
 </script>
 </body>

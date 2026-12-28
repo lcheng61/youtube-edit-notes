@@ -19,6 +19,9 @@
       --edit: #7c3aed;
       --grade: #d97706;
       --compose: #059669;
+      --photo: #0891b2;
+      --tools: #dc2626;
+      --career: #16a34a;
       --tag-bg: #f1f5f9;
     }
     @media (prefers-color-scheme: dark) {
@@ -86,6 +89,9 @@
     .tab.active[data-tab="edit"]    { background: var(--edit);  border-color: var(--edit);  color: #fff; }
     .tab.active[data-tab="grade"]   { background: var(--grade); border-color: var(--grade); color: #fff; }
     .tab.active[data-tab="compose"] { background: var(--compose); border-color: var(--compose); color: #fff; }
+    .tab.active[data-tab="photo"]   { background: var(--photo); border-color: var(--photo); color: #fff; }
+    .tab.active[data-tab="tools"]   { background: var(--tools); border-color: var(--tools); color: #fff; }
+    .tab.active[data-tab="career"]  { background: var(--career); border-color: var(--career); color: #fff; }
 
     /* ── Main ── */
     main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -124,6 +130,9 @@
     .card[data-cat="edit"]    { border-top-color: var(--edit); }
     .card[data-cat="grade"]   { border-top-color: var(--grade); }
     .card[data-cat="compose"] { border-top-color: var(--compose); }
+    .card[data-cat="photo"]   { border-top-color: var(--photo); }
+    .card[data-cat="tools"]   { border-top-color: var(--tools); }
+    .card[data-cat="career"]  { border-top-color: var(--career); }
 
     .card-title {
       font-size: 0.82rem;
@@ -260,6 +269,9 @@
       <button class="tab" data-tab="edit">✂️ Editing</button>
       <button class="tab" data-tab="grade">🎨 Color</button>
       <button class="tab" data-tab="compose">📸 Composition</button>
+      <button class="tab" data-tab="photo">📱 Phone Photo</button>
+      <button class="tab" data-tab="tools">🔧 Editing Tools</button>
+      <button class="tab" data-tab="career">💼 Career</button>
     </nav>
   </div>
 </header>
@@ -652,6 +664,248 @@
         <ul class="tips spacer">
           <li>Slow, controlled movement is essential — fast movement loses the effect</li>
           <li>Works best in dark, controlled environments</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ PHONE PHOTO ══════════════════ -->
+  <section class="section" data-section="photo">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--photo)"></div>
+      <h2>📱 Phone Photography</h2>
+    </div>
+    <div class="grid">
+
+      <!-- Portrait posing -->
+      <div class="card" data-cat="photo">
+        <div class="card-title">Portrait Posing on Phone</div>
+        <div class="card-meta">i人拍照pose + 站姿Pose與構圖公式 + 雪景自拍技巧 (consolidated)</div>
+        <ul class="tips">
+          <li><strong>Full-body:</strong> DON'T squat — have friend step back instead. Phone at chest height, tilted slightly up. Leave feet near bottom edge for leg-lengthening in post.</li>
+          <li><strong>Korean style:</strong> friend holds phone overhead (0.6× ultra-wide), subject fills bottom 2 grid rows, slight down-tilt</li>
+          <li><strong>Half-body:</strong> friend 3 paces back, phone at hairline level with 2× zoom. Subject eyebrows on top grid line, turn 45°, one hand holding item (coffee, bag)</li>
+          <li><strong>Swing reveal selfie:</strong> video mode, 0.5× ultra-wide, rear camera at scenery → record briefly → swing phone back in one smooth arc to include yourself</li>
+          <li><strong>45° body angle</strong> is always more dynamic than straight-on; diagonal stretches legs toward far corner</li>
+        </ul>
+      </div>
+
+      <!-- Universal composition -->
+      <div class="card" data-cat="photo">
+        <div class="card-title">Universal Composition Rules</div>
+        <div class="card-meta">告別尷尬遊客照！萬能拍照構圖公式 (乘楓Ride Maple) + 二次構圖 (Locus A)</div>
+        <ul class="tips">
+          <li><strong>Rule of thirds:</strong> place eyes or main subject on the top horizontal grid line</li>
+          <li><strong>Negative space:</strong> leave room on the side the subject looks toward — don't center everything</li>
+          <li><strong>Diagonal energy:</strong> body angle, leading lines, or diagonal composition beats symmetrical/static</li>
+          <li><strong>Natural frame:</strong> doorways, railings, foliage, overhanging branches — frame within a frame adds depth</li>
+          <li><strong>Foreground layering:</strong> place blurred foreground in one corner to create perceived depth</li>
+          <li><strong>二次構圖 (re-crop):</strong> shoot loose, rescue composition in post — don't get stuck on in-camera framing</li>
+        </ul>
+      </div>
+
+      <!-- Phone camera settings -->
+      <div class="card" data-cat="photo">
+        <div class="card-title">Phone Camera Quick Setup</div>
+        <div class="card-meta">iPhone相機這樣調 (乘楓Ride Maple) + best practices</div>
+        <table>
+          <tr><th>Setting</th><th>What to do</th></tr>
+          <tr><td>Portraits</td><td>Switch to 2× lens — avoids wide-angle distortion</td></tr>
+          <tr><td>Landscapes</td><td>0.5× ultra-wide; also great for swing-reveal selfies</td></tr>
+          <tr><td>Grid</td><td>ON (Settings → Camera → Grid)</td></tr>
+          <tr><td>AE/AF lock</td><td>Long-press subject → drag ☀️ icon to adjust brightness</td></tr>
+          <tr><td>Video</td><td>4K 24fps for cinematic; 1080p 60fps for slo-mo</td></tr>
+          <tr><td>Portrait mode</td><td>Film, then adjust depth in Photos app after</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Long-press AE/AF lock before every portrait — prevents refocus on movement</li>
+          <li>Warm color filter / exposure slight +0.3 makes faces look healthier in cloudy light</li>
+        </ul>
+      </div>
+
+      <!-- Glass reflection fix -->
+      <div class="card" data-cat="photo">
+        <div class="card-title">Shooting Through Glass (No Reflection)</div>
+        <div class="card-meta">隔著玻璃拍照全倒影？職業攝影師不說的反光破解術！</div>
+        <ol class="steps">
+          <li><strong>Press lens flat against glass</strong> — eliminates the air gap entirely; most effective trick</li>
+          <li><strong>Shoot at an angle</strong> — reflections angle away when you're not perpendicular</li>
+          <li><strong>Find shade on your side</strong> — lower light on your side = less reflected to lens</li>
+          <li><strong>Cup free hand around lens</strong> to block ambient light from behind you</li>
+          <li><strong>CPL filter</strong> — circular polarizer cuts glass reflections at the source</li>
+        </ol>
+        <ul class="tips spacer">
+          <li>For aquariums / vitrines: phone in portrait mode pressed flat, adjust focus manually</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ EDITING TOOLS ══════════════════ -->
+  <section class="section" data-section="tools">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--tools)"></div>
+      <h2>🔧 Editing Tools & Workflow</h2>
+    </div>
+    <div class="grid">
+
+      <!-- Software comparison -->
+      <div class="card" data-cat="tools">
+        <div class="card-title">Editing Software Quick Reference</div>
+        <div class="card-meta">Best Video Editing Software for Mac 2026 (Justin Brown - Primal Video)</div>
+        <table>
+          <tr><th>App</th><th>Best for</th><th>Cost</th></tr>
+          <tr><td>DJI Mimo</td><td>Pocket footage, quick export</td><td>Free</td></tr>
+          <tr><td>CapCut</td><td>Social/mobile, AI tools</td><td>Free</td></tr>
+          <tr><td>iMovie</td><td>Simple iPhone edits</td><td>Free</td></tr>
+          <tr><td>DaVinci Resolve</td><td>Pro color grading, desktop</td><td>Free / $$$</td></tr>
+          <tr><td>Blender</td><td>Open-source, shortcuts heavy</td><td>Free</td></tr>
+          <tr><td>Premiere Pro</td><td>Industry standard, team collab</td><td>$$$</td></tr>
+          <tr><td>Final Cut Pro</td><td>Mac power users, fast render</td><td>$299</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>DJI Pocket footage: use <strong>Mimo for quick social edits</strong>, <strong>DaVinci for serious grading</strong></li>
+          <li>AI tools in CapCut / 剪映 handle subtitles, beat-sync, silence removal automatically</li>
+        </ul>
+      </div>
+
+      <!-- Vlog workflow -->
+      <div class="card" data-cat="tools">
+        <div class="card-title">Vlog Editing Workflow</div>
+        <div class="card-meta">我是如何剪輯VLOG的？ (ami.moment) + CapCut free edit guide</div>
+        <ol class="steps">
+          <li><strong>Rough assembly</strong> — dump all clips, quick keep/discard pass. Aim 1.5–2× target length</li>
+          <li><strong>Add BGM first</strong> — music sets pacing and emotion before you start cutting</li>
+          <li><strong>Cut to music</strong> — use beat markers; action shots on beats, slow moments on sustained notes</li>
+          <li><strong>Trim to length</strong> — target ~1 min for social, 3–5 min for YouTube vlogs</li>
+          <li><strong>Color grade</strong> — D-Log → Rec.709 conversion or apply LUT after cuts are locked</li>
+          <li><strong>Subtitles + audio polish</strong> — auto-generate captions; normalize audio; add ambient sound under music</li>
+          <li><strong>Export</strong> — 4K for archival, 1080p for fast upload</li>
+        </ol>
+        <ul class="tips spacer">
+          <li>Use cross-dissolve as default transition — only use fancy transitions at section breaks</li>
+        </ul>
+      </div>
+
+      <!-- AI editing -->
+      <div class="card" data-cat="tools">
+        <div class="card-title">AI-Assisted Editing</div>
+        <div class="card-meta">Claude自動幫我剪片 (Fyn Heffernan) + ChatGPT Codex 自動剪片 + 剪映/CapCut AI</div>
+        <table>
+          <tr><th>Tool</th><th>What it automates</th></tr>
+          <tr><td>剪映 Smart Cut</td><td>Remove silences, auto-subtitle, beat-sync</td></tr>
+          <tr><td>CapCut AI</td><td>Beat-sync, auto-transition, background remove</td></tr>
+          <tr><td>Claude Code</td><td>Script ffmpeg commands to batch-cut footage</td></tr>
+          <tr><td>ChatGPT Codex</td><td>Generate shell scripts for batch processing</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>Key principle:</strong> AI handles rough assembly and repetitive tasks; you handle story, pacing, and emotion</li>
+          <li>AI transcription → subtitles is the single biggest time-saver; use 剪映 or Whisper</li>
+          <li>Auto-cut to music is 80% accurate; always review the AI's cut before finalizing</li>
+        </ul>
+      </div>
+
+      <!-- Mobile transitions -->
+      <div class="card" data-cat="tools">
+        <div class="card-title">Mobile Video Transitions</div>
+        <div class="card-meta">5 MOBILE VIDEO TRANSITIONS (Jordi Koalitic)</div>
+        <table>
+          <tr><th>Transition</th><th>How to film</th></tr>
+          <tr><td>Match cut</td><td>Same shape / motion on both sides of cut (ball → planet, door → door)</td></tr>
+          <tr><td>Whip pan</td><td>Swing camera hard right → clip B starts with matching fast pan</td></tr>
+          <tr><td>Hand cover</td><td>Palm covers lens → new scene starts as palm wipes away</td></tr>
+          <tr><td>Object mask</td><td>Object fills full frame → cut when frame is 100% filled</td></tr>
+          <tr><td>Body block</td><td>Walk into camera → clip B: walk away from camera</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Film transitions in a single continuous take when possible — keeps energy consistent</li>
+          <li>CapCut has built-in presets for most of these under "Transitions"</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ CAREER ══════════════════ -->
+  <section class="section" data-section="career">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--career)"></div>
+      <h2>💼 Career &amp; Finance</h2>
+    </div>
+    <div class="grid">
+
+      <!-- Interview tips -->
+      <div class="card" data-cat="career">
+        <div class="card-title">Job Interview Essentials</div>
+        <div class="card-meta">CareerVidz + Andrew LaCivita + Holly Lee (Amazon tips)</div>
+        <ul class="tips">
+          <li><strong>STAR format:</strong> Situation → Task → Action → <strong>Result</strong> — always close with business impact</li>
+          <li>90% of people say what they did; say what it <em>caused</em> — "which resulted in X for the team/product"</li>
+          <li><strong>Questions to ask at the end:</strong> "What does success look like in this role in the first 90 days?" and "What's the biggest challenge the team is facing?"</li>
+          <li>Never ask: "What does the company do?" or "What are the hours?"</li>
+          <li><strong>Senior/manager roles:</strong> lead with business outcomes, not technical details. Show you've made trade-offs and managed competing priorities</li>
+        </ul>
+        <div class="spacer">
+          <table>
+            <tr><th>Amazon LP</th><th>Have a STAR story for each</th></tr>
+            <tr><td>Customer Obsession</td><td>Dive Deep</td></tr>
+            <tr><td>Ownership</td><td>Bias for Action</td></tr>
+            <tr><td>Deliver Results</td><td>Earn Trust</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Performance review -->
+      <div class="card" data-cat="career">
+        <div class="card-title">Performance Reviews &amp; Self-Evaluation</div>
+        <div class="card-meta">Performance Reviews at UC Davis + How to Write a Powerful Self-Evaluation</div>
+        <ul class="tips">
+          <li><strong>Format every bullet:</strong> "I [action] → [quantified result / business impact]" — never just list tasks</li>
+          <li>Quantify always: "reduced build time by 40%" beats "improved pipeline"</li>
+          <li>Keep a running <strong>brag doc</strong> (Notion/doc) updated throughout the year — reviews are written from memory otherwise</li>
+          <li><strong>Calibration:</strong> managers compare you to peers at the same level — "exceeds" = impact BEYOND what was scoped, not just doing your job well</li>
+          <li><strong>Visibility &gt; output:</strong> cross-team projects get rated higher than solo work no one sees; volunteer to lead cross-org initiatives</li>
+          <li>Get feedback mid-cycle — surprises at review time always hurt your rating</li>
+        </ul>
+      </div>
+
+      <!-- Passive investing -->
+      <div class="card" data-cat="career">
+        <div class="card-title">Passive Investing Basics (ETF)</div>
+        <div class="card-meta">Investing Simplified - Professor G (Best 3 ETF Portfolio, VTI vs QQQ, SCHD)</div>
+        <div class="rule">Time in market &gt; timing the market</div>
+        <table>
+          <tr><th>ETF</th><th>What it covers</th><th>Expense ratio</th></tr>
+          <tr><td>VTI</td><td>Total US market (~3,500 cos)</td><td>0.03%</td></tr>
+          <tr><td>VXUS</td><td>International (ex-US)</td><td>0.07%</td></tr>
+          <tr><td>BND</td><td>US bonds (stability)</td><td>0.03%</td></tr>
+          <tr><td>SCHD</td><td>Dividend focus (income)</td><td>0.06%</td></tr>
+          <tr><td>QQQ</td><td>Nasdaq-100 (tech-heavy)</td><td>0.20%</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li>Starter 3-ETF: VTI + VXUS + BND. Adjust bond % ≈ your age</li>
+          <li>Dollar-cost average monthly — buy same $ amount regardless of price</li>
+          <li>Reinvest dividends automatically; rebalance annually</li>
+        </ul>
+      </div>
+
+      <!-- Tech employee finance -->
+      <div class="card" data-cat="career">
+        <div class="card-title">Tech Employee Finance</div>
+        <div class="card-meta">Java Wealth - Personal Finance for Tech Employees + 跟我一起来谈钱</div>
+        <table>
+          <tr><th>Priority</th><th>Action</th></tr>
+          <tr><td>1 · 401K</td><td>Contribute at least to company match threshold (free money)</td></tr>
+          <tr><td>2 · ESPP</td><td>Buy at ~15% discount → sell promptly to avoid concentration risk</td></tr>
+          <tr><td>3 · Roth IRA</td><td>Max out if income-eligible ($7K/yr limit)</td></tr>
+          <tr><td>4 · Brokerage</td><td>Index ETFs (VTI + VXUS) after the above are funded</td></tr>
+        </table>
+        <ul class="tips spacer">
+          <li><strong>RSUs:</strong> vest = income event (not capital gain) — plan for tax. Don't hold — diversify into index funds as they vest</li>
+          <li><strong>ESPP:</strong> holding period: 2-year qualifying vs disqualifying disposition. For most people: sell immediately on purchase to lock in guaranteed discount</li>
+          <li>Common mistake: holding too much company stock — you already have company exposure via your salary</li>
         </ul>
       </div>
 
