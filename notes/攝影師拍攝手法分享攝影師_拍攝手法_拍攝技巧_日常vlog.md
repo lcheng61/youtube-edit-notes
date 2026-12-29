@@ -1,5 +1,7 @@
 # 攝影師拍攝手法分享#攝影師 #拍攝手法 #拍攝技巧 #日常vlog
 
+**Labels:** Photography, Composition
+
 **Source:** https://www.youtube.com/watch?v=pOd9QN88JZw
 **Extraction:** keyword heuristics (no API)
 

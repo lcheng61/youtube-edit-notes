@@ -1,5 +1,7 @@
 # DIY Light Effect Tricks for Photography
 
+**Labels:** Photography, Lighting
+
 **Source:** https://www.youtube.com/watch?v=pOd9QN88JZw
 
 ---

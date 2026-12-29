@@ -1,5 +1,7 @@
 # DJI Osmo Pocket 4p Color Grading Session (Dehancer + Phantom LUTs)
 
+**Labels:** Color grading, DJI
+
 **Source:** https://www.youtube.com/watch?v=GZDU4v-BO-s
 
 ---

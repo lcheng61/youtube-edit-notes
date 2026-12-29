@@ -1,5 +1,7 @@
 # 六个步骤快速学会电影感|DJI POCKET 3旅拍上手测评！
 
+**Labels:** Shooting, DJI
+
 **Source:** https://www.youtube.com/watch?v=7PiubSvPvZs
 **Extraction:** keyword heuristics (no API)
 

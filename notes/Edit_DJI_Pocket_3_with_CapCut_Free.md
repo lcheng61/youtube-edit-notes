@@ -1,5 +1,7 @@
 # HOW TO Edit DJI Osmo Pocket 3 Videos! FREE and EASY using CapCut
 
+**Labels:** Editing, CapCut
+
 **Source:** https://www.youtube.com/watch?v=AaEBJIC-CqY
 
 ---

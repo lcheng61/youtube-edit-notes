@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create new note · Video Editing</title>
+<style>
+  :root {color-scheme:light dark; --panel:white; --line:#cbd5e1; --accent:#1d4ed8}
+  body {margin:0;background:#f1f5f9;color:#0f172a;font:16px/1.5 system-ui,sans-serif}
+  main {max-width:700px;margin:auto;padding:24px 14px}
+  a {color:var(--accent)}
+  h1 {font-size:1.65rem;margin:20px 0 12px}
+  form {background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,30px)}
+  label {display:block;font-weight:600}
+  input,textarea,button {font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  input,textarea {display:block;width:100%;box-sizing:border-box;margin:5px 0 16px;font-weight:400}
+  textarea {resize:vertical;min-height:150px}
+  button {cursor:pointer;background:transparent;font-weight:600}
+  button:hover {border-color:var(--accent)}
+  #topics {display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px}
+  #topics button {font-size:13px;border-radius:20px;padding:4px 10px;color:var(--accent)}
+  #publish {background:#1d4ed8;color:white;border-color:transparent;margin:0 6px 8px 0}
+  p,small {font-size:14px;font-weight:400}
+  output {display:block;overflow-wrap:anywhere;font:14px monospace}
+  @media(prefers-color-scheme:dark){
+    :root {--panel:#1e293b;--line:#475569;--accent:#93c5fd}
+    body {background:#0f172a;color:#f1f5f9}
+  }
+</style>
+<main>
+  <a href="index.html">← Quick reference</a>
+  <h1>Create new note</h1>
+  <form>
+    <label>Title<input id="title" required maxlength="180" pattern=".*\S.*"></label>
+    <label>Source URL<input id="source" type="url" placeholder="https://…" required pattern="[Hh][Tt][Tt][Pp][Ss]?://.+"></label>
+    <label>Labels <small>· Separate with commas or choose below</small>
+      <input id="labels" placeholder="e.g. Editing, Transitions">
+    </label>
+    <div id="topics"></div>
+    <label>Note <small>· Markdown supported</small><textarea id="body" required rows="9"></textarea></label>
+    <output></output>
+    <p>Review the new file on GitHub and select <strong>Commit changes</strong> to save it. The editor link includes your note text. For long notes, download the file and <a href="https://github.com/lcheng61/youtube-edit-notes/upload/main/notes" target="_blank" rel="noopener">upload it to notes/</a>.</p>
+    <button id="publish">Continue to GitHub ↗</button>
+    <button id="download">Download .md</button>
+    <div role="status"></div>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const titleInput = document.querySelector('#title');
+  const labels = document.querySelector('#labels');
+  const bodyInput = document.querySelector('#body');
+  const statusBox = document.querySelector('[role=status]');
+  const suffix = Date.now().toString(36);
+  function filename() {
+    const slug = titleInput.value.trim().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+      .slice(0, 50).replace(/^-|-$/g, '');
+    return (slug || 'Note') + '-' + suffix + '.md';
+  }
+  function topics(extra = '') {
+    const unique = new Map();
+    for (const item of [...labels.value.split(','), extra]) {
+      const name = item.trim();
+      if (name && !unique.has(name.toLowerCase())) unique.set(name.toLowerCase(), name);
+    }
+    return [...unique.values()].join(', ');
+  }
+  for (const topic of ['Shooting','Editing','Color grading','Photography','Composition','DJI','CapCut','Blender']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '+ ' + topic;
+    button.onclick = () => { labels.value = topics(topic); };
+    document.querySelector('#topics').append(button);
+  }
+  form.oninput = () => {
+    bodyInput.setCustomValidity('');
+    statusBox.textContent = '';
+    document.querySelector('output').textContent = 'notes/' + filename();
+  };
+  form.oninput();
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!bodyInput.value.trim()) {
+      bodyInput.setCustomValidity('Enter a note.');
+      bodyInput.reportValidity();
+      return;
+    }
+    const markdown = ['# ' + titleInput.value.trim(), '**Labels:** ' + (topics() || 'General'),
+      '**Source:** ' + document.querySelector('#source').value, '---', bodyInput.value].join('\n\n') + '\n';
+    const name = filename();
+    if (event.submitter?.id === 'download') {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([markdown], {type:'text/markdown;charset=utf-8'}));
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      return;
+    }
+    const editor = new URL('https://github.com/lcheng61/youtube-edit-notes/new/main/notes');
+    editor.searchParams.set('filename', name);
+    editor.searchParams.set('value', markdown);
+    if (editor.href.length > 7500) {
+      statusBox.textContent = 'This note is too long for the editor link. Download the .md file and use the upload link above.';
+      return;
+    }
+    window.open(editor.href, '_blank', 'noopener,noreferrer');
+  };
+</script>
+</html>

@@ -1,5 +1,7 @@
 # Ultimate DJI Pocket 3 Cinematic Settings (2025) – Beginner to Pro Guide
 
+**Labels:** Shooting, DJI
+
 **Source:** https://www.youtube.com/watch?v=ZbykkDs8Gms
 **Extraction:** keyword heuristics (no API)
 

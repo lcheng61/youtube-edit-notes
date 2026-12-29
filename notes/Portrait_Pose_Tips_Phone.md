@@ -1,5 +1,7 @@
 # Portrait Pose and Composition Tips (Phone Photography)
 
+**Labels:** Photography, Portraits
+
 **Sources:**
 - https://www.youtube.com/watch?v=KFVpS8wrmcc (i人拍照pose)
 - https://www.youtube.com/watch?v=Qyk8rFisoCI (站姿Pose與構圖公式)

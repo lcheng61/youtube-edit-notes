@@ -1,5 +1,7 @@
 # Beginner VS PRO Gimbal Moves with DJI POCKET 3
 
+**Labels:** Shooting, DJI
+
 **Source:** https://www.youtube.com/watch?v=SKOWAcpndIk
 
 ---

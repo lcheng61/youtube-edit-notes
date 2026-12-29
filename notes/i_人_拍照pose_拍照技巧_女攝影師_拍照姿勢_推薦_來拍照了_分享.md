@@ -1,5 +1,7 @@
 # i 人 拍照pose #拍照技巧 #女攝影師 #拍照姿勢 #推薦 #來拍照了 #分享
 
+**Labels:** Photography, Portraits
+
 **Source:** https://www.youtube.com/watch?v=KFVpS8wrmcc
 **Extraction:** keyword heuristics (no API)
 

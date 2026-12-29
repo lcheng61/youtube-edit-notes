@@ -1,5 +1,7 @@
 # 【摄影构图】18 雨天，会让照片更有感觉！[Photography composition] Shooting rainy days，雨の日の撮影。
 
+**Labels:** Photography, Composition
+
 **Source:** https://www.youtube.com/watch?v=MYJBp5TLxGk
 **Extraction:** keyword heuristics (no API)
 

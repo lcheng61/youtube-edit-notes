@@ -1,5 +1,7 @@
 # DJI Pocket 3 Slow Motion — Get Smooth, Cinematic Results!
 
+**Labels:** Shooting, DJI
+
 **Source:** https://www.youtube.com/watch?v=UZYyM_Ba7cM
 **Extraction:** keyword heuristics (no API)
 

@@ -1,5 +1,7 @@
 # Rainy Day Photography Composition
 
+**Labels:** Photography, Composition
+
 **Source:** https://www.youtube.com/watch?v=MYJBp5TLxGk
 
 ---

@@ -1,5 +1,7 @@
 # Freeze Frame Character Intro Effect (CapCut)
 
+**Labels:** Editing, CapCut
+
 **Source:** https://www.youtube.com/watch?v=_IdhjJn20ME
 
 ---

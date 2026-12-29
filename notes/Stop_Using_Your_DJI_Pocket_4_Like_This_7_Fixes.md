@@ -1,5 +1,7 @@
 # Stop Using Your DJI Pocket 4 Like This (7 Fixes)
 
+**Labels:** Shooting, DJI
+
 **Source:** https://www.youtube.com/watch?v=AKDWG3GwKmA
 **Extraction:** keyword heuristics (no API)
 

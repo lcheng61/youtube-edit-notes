@@ -360,6 +360,7 @@ def save_notes(notes: str, title: str, url: str, output_dir: Path, mode: str) ->
 
     with open(candidate, "w", encoding="utf-8") as f:
         f.write(f"# {title or 'Unknown Video'}\n\n")
+        f.write("**Labels:** Video editing\n\n")
         f.write(f"**Source:** {url}\n")
         f.write(f"**Extraction:** {mode}\n\n")
         f.write("---\n\n")

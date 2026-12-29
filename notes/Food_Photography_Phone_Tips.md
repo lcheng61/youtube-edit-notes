@@ -1,5 +1,7 @@
 # Food Photography with Phone
 
+**Labels:** Photography, Food
+
 **Source:** https://www.youtube.com/watch?v=gGVoufUtpN4
 
 ---

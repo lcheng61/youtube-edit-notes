@@ -1,5 +1,7 @@
 # 風景、街拍教程｜告別眼睛會了手不會
 
+**Labels:** Photography, Composition
+
 **Source:** https://www.youtube.com/watch?v=aDXosdt9pcM
 **Topic:** Urban & architectural photography composition — 5 practical techniques to stop "seeing it but not being able to shoot it"
 

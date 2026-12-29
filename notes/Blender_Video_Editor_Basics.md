@@ -1,5 +1,7 @@
 # Blender Video Editor Made Simple
 
+**Labels:** Editing, Blender
+
 **Source:** https://www.youtube.com/watch?v=XwdP4UjSpFw
 
 ---

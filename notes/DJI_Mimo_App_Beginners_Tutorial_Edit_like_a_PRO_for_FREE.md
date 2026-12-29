@@ -1,5 +1,7 @@
 # DJI Mimo App Beginners Tutorial: Edit like a PRO for FREE!
 
+**Labels:** Editing, DJI
+
 **Source:** https://www.youtube.com/watch?v=T1-mLlUZqdw
 **Extraction:** keyword heuristics (no API)
 
