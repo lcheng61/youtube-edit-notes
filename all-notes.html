@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Markdown notes</title>
+<style>
+  :root {color-scheme:light dark; --panel:white; --line:#cbd5e1; --accent:#1d4ed8; --danger:#b91c1c}
+  body {margin:0;background:#f1f5f9;color:#0f172a;font:16px/1.5 system-ui,sans-serif}
+  main {max-width:860px;margin:auto;padding:24px 14px}
+  nav,li {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  a {color:var(--accent);overflow-wrap:anywhere}
+  h1 {font-size:1.65rem}
+  details,ul {background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+  details {padding:12px 16px;font-size:14px}
+  summary,button {cursor:pointer}
+  input,button {font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  input {display:block;width:100%;box-sizing:border-box;margin:6px 0}
+  li {padding:14px 0}
+  li+li {border-top:1px solid var(--line)}
+  button {background:transparent;color:var(--danger);font-size:14px}
+  button:hover {border-color:currentColor}
+  button:disabled {opacity:.5;cursor:wait}
+  ul:empty {display:none}
+  @media(prefers-color-scheme:dark){
+    :root {--panel:#1e293b;--line:#475569;--accent:#93c5fd;--danger:#fca5a5}
+    body {background:#0f172a;color:#f1f5f9}
+  }
+</style>
+<main>
+  <nav><a href="index.html">← Quick reference</a><a href="new-note.html">＋ Create new note</a></nav>
+  <h1>All Markdown notes</h1>
+  <details>
+    <summary>Delete directly from this page (optional)</summary>
+    <p>Without a token, you’ll finish the deletion on GitHub. For direct deletion, use a fine-grained GitHub token limited to youtube-edit-notes with read and write access to Contents. This page sends it only to GitHub’s API and clears the field after use.</p>
+    <label>GitHub token<input type="password" autocomplete="off" spellcheck="false"></label>
+  </details>
+  <p role="status" aria-live="polite">Loading notes…</p>
+  <ul></ul>
+  <a href="https://github.com/lcheng61/youtube-edit-notes/tree/main/notes">Browse folder on GitHub ↗</a>
+</main>
+<script>
+  const api = 'https://api.github.com/repos/lcheng61/youtube-edit-notes/contents/notes';
+  const repo = 'https://github.com/lcheng61/youtube-edit-notes';
+  const list = document.querySelector('ul');
+  const message = document.querySelector('[role=status]');
+  const token = document.querySelector('input');
+  window.addEventListener('pagehide', () => { token.value = ''; });
+
+  async function deleteNote(file, row, button) {
+    const key = token.value.trim();
+    const action = key ? 'This will commit the deletion to main immediately.' :
+      'On GitHub, choose Commit changes to finish deleting it.';
+    if (!window.confirm('Are you sure you want to delete “' + file.name + '”?\n\n' + action)) return;
+
+    const name = encodeURIComponent(file.name);
+    if (!key) {
+      window.location.assign(repo + '/delete/main/notes/' + name);
+      return;
+    }
+    token.value = '';
+    button.disabled = true;
+    message.textContent = 'Deleting ' + file.name + '…';
+    try {
+      const response = await fetch(api + '/' + name, {
+        method: 'DELETE',
+        redirect: 'error',
+        headers: {Authorization: 'Bearer ' + key, 'Content-Type': 'application/json'},
+        body: JSON.stringify({message: 'Delete note ' + file.name, sha: file.sha, branch: 'main'})
+      });
+      if (!response.ok) {
+        message.textContent = 'Could not delete ' + file.name + ' (GitHub ' + response.status +
+          '). Refresh the list and check your write access.';
+        return;
+      }
+      row.remove();
+      message.textContent = 'Deleted ' + file.name + '.';
+    } catch {
+      message.textContent = 'Could not verify deletion. Check the folder on GitHub before retrying.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function loadNotes() {
+    try {
+      const response = await fetch(api + '?ref=main', {cache:'no-store'});
+      if (!response.ok) throw new Error(response.status);
+      const files = (await response.json()).filter(file =>
+        file.type === 'file' && /\.md$/i.test(file.name));
+      for (const file of files) {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = repo + '/blob/main/notes/' + encodeURIComponent(file.name);
+        link.textContent = file.name;
+        const button = document.createElement('button');
+        button.textContent = 'Delete';
+        button.setAttribute('aria-label', 'Delete ' + file.name);
+        button.onclick = () => deleteNote(file, row, button);
+        row.append(link, button);
+        list.append(row);
+      }
+      message.textContent = files.length ? 'Select a filename to read the note on GitHub.' : 'No Markdown notes yet.';
+    } catch {
+      message.textContent = 'Unable to load notes. Refresh or browse the folder on GitHub.';
+    }
+  }
+  loadNotes();
+</script>
+</html>
